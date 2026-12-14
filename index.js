@@ -16,6 +16,23 @@ const API_KEYS = {
   [process.env.READONLY_API_KEY]: 'readonly'
 };
 
+// Auth: 401 = who are you?  403 = you're not allowed to do that
+app.use((req, res, next) => {
+  if (req.path === '/') return next();
+
+  const key = req.get('x-api-key');
+  if (!key) return res.status(401).json({ error: 'API key is missing' });
+
+  const role = API_KEYS[key];
+  if (!role) return res.status(401).json({ error: 'Invalid API key' });
+
+  if (role === 'readonly' && req.method !== 'GET') {
+    return res.status(403).json({ error: 'This API key is read-only and cannot ' + req.method + ' tickets' });
+  }
+
+  next();
+});
+
 // Helper: read and check the :id from the URL
 function getValidId(req, res) {
   const id = Number(req.params.id);
