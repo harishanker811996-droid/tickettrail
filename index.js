@@ -3,6 +3,16 @@ const db = require('./db');          // our SQLite database
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Log every request: time, method, path, status, how long it took
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const ms = Date.now() - start;
+    console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl} ${res.statusCode} ${ms}ms`);
+  });
+  next();
+});
+
 app.use(express.json());
 
 // Stop immediately if the secrets are missing
